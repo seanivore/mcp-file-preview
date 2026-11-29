@@ -35,6 +35,18 @@ assert.deepEqual(JSON.parse(analysis.content[0].text), { headings: 2, paragraphs
 const missing = await client.callTool({ name: 'preview_file', arguments: { filePath: path.join(root, 'nope.html') } });
 assert.equal(missing.isError, true);
 
+// File types are checked on the real path, so a link named .html that points elsewhere is rejected.
+const decoy = path.join(screenshotDir, 'decoy.html');
+fs.symlinkSync(path.join(root, 'package.json'), decoy);
+const linked = await client.callTool({ name: 'preview_file', arguments: { filePath: decoy } });
+assert.equal(linked.isError, true);
+
+const badSheet = await client.callTool({
+  name: 'preview_file',
+  arguments: { filePath: fixture, stylesheets: [path.join(root, 'package.json')] },
+});
+assert.equal(badSheet.isError, true);
+
 await client.close();
 fs.rmSync(screenshotDir, { recursive: true, force: true });
 console.log('smoke test passed');

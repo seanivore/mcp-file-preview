@@ -1,6 +1,6 @@
 {
   "name": "mcp-file-preview",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "MCP server for previewing local HTML files and capturing screenshots",
   "main": "build/index.js",
   "type": "module",

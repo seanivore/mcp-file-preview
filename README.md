@@ -13,7 +13,7 @@ An MCP server that lets a coding model see the HTML it writes. It renders a loca
     - Arguments: `filePath` (required).
     - Returns: counts of headings, paragraphs, images, and links, as JSON.
 
-Only `.html` and `.htm` files are accepted. Relative paths resolve against the server's working directory, which the client chooses, so absolute paths are safer.
+Only `.html` and `.htm` files are accepted, and stylesheets must be `.css` files. Symlinks are followed before the check, so a link must point at a file of the right type. Relative paths resolve against the server's working directory, which the client chooses, so absolute paths are safer.
 
 Screenshots are saved to `mcp-file-preview/` in the system temp folder. Set `MCP_FILE_PREVIEW_SCREENSHOT_DIR` to save them somewhere else.
 

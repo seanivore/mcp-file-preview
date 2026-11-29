@@ -21,16 +21,22 @@ async function getBrowser(): Promise<Browser> {
   return browser;
 }
 
-function resolveHtmlPath(filePath: string): string {
+// Checks the extension on the real path, after symlinks are followed, so a link named
+// page.html that points at another file is rejected.
+function resolveFile(filePath: string, extension: RegExp, kind: string): string {
   const absolute = path.resolve(filePath);
-  if (!/\.html?$/i.test(absolute)) {
-    throw new Error(`Not an HTML file: ${absolute}`);
-  }
   if (!fs.existsSync(absolute)) {
     throw new Error(`File not found: ${absolute}`);
   }
-  return absolute;
+  const real = fs.realpathSync(absolute);
+  if (!extension.test(real)) {
+    throw new Error(`Not ${kind} file: ${absolute}`);
+  }
+  return real;
 }
+
+const resolveHtmlPath = (filePath: string) => resolveFile(filePath, /\.html?$/i, 'an HTML');
+const resolveCssPath = (filePath: string) => resolveFile(filePath, /\.css$/i, 'a CSS');
 
 function errorResult(error: unknown) {
   return {
@@ -39,7 +45,7 @@ function errorResult(error: unknown) {
   };
 }
 
-const server = new McpServer({ name: 'mcp-file-preview', version: '2.0.0' });
+const server = new McpServer({ name: 'mcp-file-preview', version: '2.0.1' });
 
 server.registerTool(
   'preview_file',
@@ -58,15 +64,12 @@ server.registerTool(
   async ({ filePath, width, height, fullPage, stylesheets }) => {
     try {
       const htmlPath = resolveHtmlPath(filePath);
+      const sheetPaths = (stylesheets ?? []).map(resolveCssPath);
       const page = await (await getBrowser()).newPage();
       try {
         await page.setViewport({ width, height });
         await page.goto(pathToFileURL(htmlPath).href, { waitUntil: 'networkidle0', timeout: 30000 });
-        for (const sheet of stylesheets ?? []) {
-          const sheetPath = path.resolve(sheet);
-          if (!fs.existsSync(sheetPath)) {
-            throw new Error(`Stylesheet not found: ${sheetPath}`);
-          }
+        for (const sheetPath of sheetPaths) {
           await page.addStyleTag({ path: sheetPath });
         }
         await page.evaluate(() =>
