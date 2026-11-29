@@ -1,6 +1,6 @@
 {
   "name": "mcp-file-preview",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "MCP server for previewing local HTML files and capturing screenshots",
   "main": "build/index.js",
   "type": "module",
@@ -8,10 +8,10 @@
     "mcp-file-preview": "./build/index.js"
   },
   "scripts": {
-    "build": "tsc --listFiles --listEmittedFiles && mkdir -p build && chmod +x build/index.js",
+    "build": "tsc && chmod +x build/index.js",
     "start": "node build/index.js",
-    "dev": "ts-node --esm src/index.ts",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "tsx src/index.ts",
+    "test": "npm run build && node test/smoke.mjs"
   },
   "keywords": [
     "mcp",
@@ -27,12 +27,16 @@
     "url": "https://github.com/seanivore/mcp-file-preview.git"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.0.4",
-    "puppeteer": "^23.11.1"
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "puppeteer": "^25.19.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "typescript": "^5.3.3",
-    "@types/node": "^20.10.5",
-    "@types/puppeteer": "^7.0.4"
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   }
 }
