@@ -58,6 +58,7 @@ Other MCP clients take the same command and argument.
 
   - `npm run dev` runs the server from source with `tsx`.
   - `npx @modelcontextprotocol/inspector node build/index.js` opens the MCP Inspector against the built server.
+  - The MCP Inspector needs Node 22.23 or newer (its own `engines` field: `^22.23.4`, `^24.22.1`, or `>=26.12.1`). The server itself needs Node 22.12.
 
 ## License
 
